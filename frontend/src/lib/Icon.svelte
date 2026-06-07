@@ -123,5 +123,28 @@
     <circle cx="8" cy="8" r="6"/>
     <polyline points="8,5 8,8 10.5,10"/>
 
+  {:else if name === 'bitwarden'}
+    <!-- shield outline -->
+    <path d="M8,1.5 L13.5,4 L13.5,9 Q13.5,13.5 8,15 Q2.5,13.5 2.5,9 L2.5,4 Z"/>
+    <!-- inner B-arc top -->
+    <path d="M6,5.5 H9.5 Q11,5.5 11,7 Q11,8.5 9.5,8.5 H6" fill="none"/>
+    <!-- inner B-arc bottom -->
+    <path d="M6,8.5 H9.5 Q11.5,8.5 11.5,10 Q11.5,11.5 9.5,11.5 H6" fill="none"/>
+
+  {:else if name === 'sync'}
+    <path d="M13,5 A6,6 0 0,0 2.5,9"/>
+    <path d="M3,11 A6,6 0 0,0 13.5,7"/>
+    <polyline points="11,3 13,5 11,7"/>
+    <polyline points="5,9 3,11 5,13"/>
+
+  {:else if name === 'settings'}
+    <circle cx="8" cy="8" r="2.25"/>
+    <path d="M8,1.5 L8,3 M8,13 L8,14.5 M1.5,8 L3,8 M13,8 L14.5,8 M3.4,3.4 L4.5,4.5 M11.5,11.5 L12.6,12.6 M12.6,3.4 L11.5,4.5 M4.5,11.5 L3.4,12.6"/>
+
+  {:else if name === 'eye-slash'}
+    <path d="M2,4 Q5,3 8,3 Q11.5,3 15,8 Q13,12 10.5,13"/>
+    <path d="M6,13.5 Q2.5,12 1,8 Q2,6 3.5,4.5"/>
+    <line x1="2" y1="2" x2="14" y2="14"/>
+
   {/if}
 </svg>

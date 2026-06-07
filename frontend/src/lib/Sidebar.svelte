@@ -7,6 +7,9 @@
   export let onSelect;
   export let onCreateClick;
   export let onGeneratorClick;
+  export let onVaultwardenClick;
+  export let onSettingsClick;
+  export let vaultwardenActive = false;
 
   let search = '';
   let viewMode = 'flat'; // 'flat' | 'tree' | 'compact'
@@ -108,11 +111,19 @@
       <span class="logo-text">pass</span>
     </div>
     <div class="header-right">
+      <button class="icon-header-btn bw-btn" class:active={vaultwardenActive}
+        title={vaultwardenActive ? 'Vaultwarden ausblenden' : 'Vaultwarden einblenden'}
+        on:click={onVaultwardenClick}>
+        <Icon name="bitwarden" size={15}/>
+      </button>
       <button class="icon-header-btn" title="Generator" on:click={onGeneratorClick}>
         <Icon name="dice" size={15}/>
       </button>
       <button class="icon-header-btn" title="Neuer Eintrag" on:click={onCreateClick}>
         <Icon name="plus" size={15}/>
+      </button>
+      <button class="icon-header-btn" title="Einstellungen" on:click={onSettingsClick}>
+        <Icon name="settings" size={15}/>
       </button>
       <div class="view-toggle">
         <button class:active={viewMode === 'flat'} title="Listenansicht"
@@ -182,6 +193,7 @@
               class:compact={viewMode === 'compact'}
               data-idx={idx}
               tabindex="-1"
+              title={entry.path}
               on:click={() => select(entry, idx)}
             >
               <span class="entry-name">{entry.name}</span>
@@ -251,6 +263,9 @@
   }
 
   .icon-header-btn:hover { background: var(--bg-active); }
+  .icon-header-btn.bw-btn { color: #6492b8; }
+  .icon-header-btn.bw-btn:hover { background: rgba(100, 146, 184, 0.15); }
+  .icon-header-btn.bw-btn.active { background: rgba(100, 146, 184, 0.22); color: #8fb6d6; }
 
   .header-right {
     display: flex;
