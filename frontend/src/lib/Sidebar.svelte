@@ -1,12 +1,15 @@
 <script>
   import { tick } from 'svelte';
+  import Icon from './Icon.svelte';
 
   export let entries = [];
   export let selected = null;
   export let onSelect;
+  export let onCreateClick;
+  export let onGeneratorClick;
 
   let search = '';
-  let viewMode = 'flat'; // 'flat' | 'tree'
+  let viewMode = 'flat'; // 'flat' | 'tree' | 'compact'
   let collapsed = {};    // { [folder]: boolean }
   let focusedIndex = -1;
 
@@ -24,6 +27,9 @@
   $: visibleEntries = groups.flatMap(g =>
     viewMode === 'tree' && g.folder && collapsed[g.folder] ? [] : g.entries
   );
+
+  $: isTreeMode = viewMode === 'tree';
+  $: isCompactMode = viewMode === 'compact';
 
   // keep focusedIndex in sync when selection changes externally
   $: if (selected) {
@@ -97,23 +103,36 @@
 <aside on:keydown={handleKeydown}>
 
   <div class="header">
-    <span class="logo">🔐 pass</span>
-    <div class="view-toggle">
-      <button
-        class:active={viewMode === 'flat'}
-        title="Listenansicht"
-        on:click={() => viewMode = 'flat'}
-      >☰</button>
-      <button
-        class:active={viewMode === 'tree'}
-        title="Baumansicht"
-        on:click={() => viewMode = 'tree'}
-      >⊞</button>
+    <div class="logo">
+      <Icon name="lock" size={18} strokeWidth={1.5}/>
+      <span class="logo-text">pass</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-header-btn" title="Generator" on:click={onGeneratorClick}>
+        <Icon name="dice" size={15}/>
+      </button>
+      <button class="icon-header-btn" title="Neuer Eintrag" on:click={onCreateClick}>
+        <Icon name="plus" size={15}/>
+      </button>
+      <div class="view-toggle">
+        <button class:active={viewMode === 'flat'} title="Listenansicht"
+          on:click={() => viewMode = 'flat'}>
+          <Icon name="list" size={14}/>
+        </button>
+        <button class:active={viewMode === 'tree'} title="Baumansicht"
+          on:click={() => viewMode = 'tree'}>
+          <Icon name="tree" size={14}/>
+        </button>
+        <button class:active={viewMode === 'compact'} title="Kompaktansicht"
+          on:click={() => viewMode = 'compact'}>
+          <Icon name="compact" size={14}/>
+        </button>
+      </div>
     </div>
   </div>
 
   <div class="search-wrap">
-    <span class="search-icon">⌕</span>
+    <span class="search-icon"><Icon name="search" size={13}/></span>
     <input
       bind:this={searchEl}
       class="search"
@@ -125,7 +144,9 @@
       autofocus
     />
     {#if search}
-      <button class="clear-btn" on:click={clearSearch} title="Leeren">✕</button>
+      <button class="clear-btn" on:click={clearSearch} title="Leeren">
+        <Icon name="x" size={10}/>
+      </button>
     {/if}
   </div>
 
@@ -133,7 +154,7 @@
     {#each groups as group}
       <div class="group">
 
-        {#if group.folder}
+        {#if group.folder && viewMode !== 'compact'}
           <button
             class="folder-label"
             class:collapsible={viewMode === 'tree'}
@@ -141,14 +162,16 @@
             tabindex="-1"
           >
             {#if viewMode === 'tree'}
-              <span class="chevron" class:open={!collapsed[group.folder]}>›</span>
+              <span class="chevron" class:open={!collapsed[group.folder]}>
+                <Icon name="chevron-right" size={11} strokeWidth={2}/>
+              </span>
             {/if}
             <span class="folder-name">{group.folder}</span>
             <span class="folder-count">{group.entries.length}</span>
           </button>
         {/if}
 
-        {#if viewMode === 'flat' || !group.folder || !collapsed[group.folder]}
+        {#if viewMode === 'flat' || viewMode === 'compact' || !group.folder || !collapsed[group.folder]}
           {#each group.entries as entry}
             {@const idx = visibleEntries.findIndex(e => e.path === entry.path)}
             <button
@@ -156,11 +179,15 @@
               class:active={selected?.path === entry.path}
               class:focused={focusedIndex === idx && selected?.path !== entry.path}
               class:indented={viewMode === 'tree' && !!group.folder}
+              class:compact={viewMode === 'compact'}
               data-idx={idx}
               tabindex="-1"
               on:click={() => select(entry, idx)}
             >
               <span class="entry-name">{entry.name}</span>
+              {#if viewMode === 'compact' && entry.folder}
+                <span class="entry-folder-hint">{entry.folder}</span>
+              {/if}
             </button>
           {/each}
         {/if}
@@ -199,10 +226,36 @@
   }
 
   .logo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--accent);
+  }
+
+  .logo-text {
     font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     color: var(--text-1);
+  }
+
+  .icon-header-btn {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    color: var(--accent);
+    transition: background 0.1s;
+  }
+
+  .icon-header-btn:hover { background: var(--bg-active); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .view-toggle {
@@ -247,12 +300,11 @@
 
   .search-icon {
     position: absolute;
-    left: 22px;
+    left: 20px;
     color: var(--text-3);
-    font-size: 16px;
     pointer-events: none;
-    line-height: 1;
-    transform: scaleX(-1);
+    display: flex;
+    align-items: center;
   }
 
   .search {
@@ -363,6 +415,7 @@
   .entry-item {
     display: flex;
     align-items: center;
+    gap: 6px;
     width: 100%;
     padding: 7px 14px;
     text-align: left;
@@ -375,6 +428,22 @@
 
   .entry-item.indented {
     padding-left: 28px;
+  }
+
+  .entry-item.compact {
+    padding: 3px 12px;
+    font-size: 12px;
+  }
+
+  .entry-folder-hint {
+    font-size: 10px;
+    color: var(--text-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-left: auto;
+    flex-shrink: 0;
+    max-width: 80px;
   }
 
   .entry-item:hover {

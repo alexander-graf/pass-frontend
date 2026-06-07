@@ -6,6 +6,38 @@ export function CopyToClipboard(arg1) {
   return window['go']['main']['App']['CopyToClipboard'](arg1);
 }
 
+export function DeleteEntry(arg1) {
+  return window['go']['main']['App']['DeleteEntry'](arg1);
+}
+
+export function GenAES(arg1) {
+  return window['go']['main']['App']['GenAES'](arg1);
+}
+
+export function GenAPIKey(arg1, arg2) {
+  return window['go']['main']['App']['GenAPIKey'](arg1, arg2);
+}
+
+export function GenPassphrase(arg1, arg2) {
+  return window['go']['main']['App']['GenPassphrase'](arg1, arg2);
+}
+
+export function GenPassword(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['main']['App']['GenPassword'](arg1, arg2, arg3, arg4, arg5, arg6);
+}
+
+export function GenSSH(arg1) {
+  return window['go']['main']['App']['GenSSH'](arg1);
+}
+
+export function GenSecret(arg1) {
+  return window['go']['main']['App']['GenSecret'](arg1);
+}
+
+export function GenTOTP() {
+  return window['go']['main']['App']['GenTOTP']();
+}
+
 export function GetEntries() {
   return window['go']['main']['App']['GetEntries']();
 }
@@ -14,6 +46,18 @@ export function GetEntry(arg1) {
   return window['go']['main']['App']['GetEntry'](arg1);
 }
 
+export function GetFolders() {
+  return window['go']['main']['App']['GetFolders']();
+}
+
 export function GetStorePath() {
   return window['go']['main']['App']['GetStorePath']();
+}
+
+export function OpenURL(arg1) {
+  return window['go']['main']['App']['OpenURL'](arg1);
+}
+
+export function SaveEntry(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SaveEntry'](arg1, arg2, arg3);
 }

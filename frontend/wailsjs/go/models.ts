@@ -66,6 +66,27 @@ export namespace main {
 		    return a;
 		}
 	}
+	
+	export class SSHKeyPair {
+	    privateKey: string;
+	    publicKey: string;
+	    fingerprint: string;
+	    keyType: string;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SSHKeyPair(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.privateKey = source["privateKey"];
+	        this.publicKey = source["publicKey"];
+	        this.fingerprint = source["fingerprint"];
+	        this.keyType = source["keyType"];
+	        this.error = source["error"];
+	    }
+	}
 
 }
 

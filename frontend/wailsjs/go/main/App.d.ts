@@ -4,8 +4,30 @@ import {main} from '../models';
 
 export function CopyToClipboard(arg1:string):Promise<void>;
 
+export function DeleteEntry(arg1:string):Promise<void>;
+
+export function GenAES(arg1:number):Promise<string>;
+
+export function GenAPIKey(arg1:string,arg2:string):Promise<string>;
+
+export function GenPassphrase(arg1:number,arg2:string):Promise<string>;
+
+export function GenPassword(arg1:number,arg2:boolean,arg3:boolean,arg4:boolean,arg5:boolean,arg6:boolean):Promise<string>;
+
+export function GenSSH(arg1:string):Promise<main.SSHKeyPair>;
+
+export function GenSecret(arg1:number):Promise<string>;
+
+export function GenTOTP():Promise<string>;
+
 export function GetEntries():Promise<Array<main.Entry>>;
 
 export function GetEntry(arg1:string):Promise<main.EntryDetail>;
 
+export function GetFolders():Promise<Array<string>>;
+
 export function GetStorePath():Promise<string>;
+
+export function OpenURL(arg1:string):Promise<void>;
+
+export function SaveEntry(arg1:string,arg2:string,arg3:Array<main.Field>):Promise<void>;

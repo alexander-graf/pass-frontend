@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,6 +47,8 @@ type EntryDetail struct {
 	Error    string  `json:"error,omitempty"`
 }
 
+// ── Read ─────────────────────────────────────────────────────────────────────
+
 func (a *App) GetEntries() []Entry {
 	var entries []Entry
 	filepath.Walk(a.storePath, func(path string, info os.FileInfo, err error) error {
@@ -83,6 +86,27 @@ func (a *App) GetEntry(path string) EntryDetail {
 		return EntryDetail{Name: filepath.Base(path), Error: err.Error()}
 	}
 	return parseEntry(path, string(out))
+}
+
+func (a *App) GetFolders() []string {
+	seen := map[string]bool{}
+	filepath.Walk(a.storePath, func(path string, info os.FileInfo, err error) error {
+		if err != nil || !info.IsDir() || path == a.storePath {
+			return nil
+		}
+		if strings.HasPrefix(info.Name(), ".") {
+			return filepath.SkipDir
+		}
+		rel, _ := filepath.Rel(a.storePath, path)
+		seen[rel] = true
+		return nil
+	})
+	folders := make([]string, 0, len(seen))
+	for f := range seen {
+		folders = append(folders, f)
+	}
+	sort.Strings(folders)
+	return folders
 }
 
 func parseEntry(name, raw string) EntryDetail {
@@ -128,8 +152,53 @@ func parseEntry(name, raw string) EntryDetail {
 	return detail
 }
 
+// ── Write ─────────────────────────────────────────────────────────────────────
+
+func (a *App) SaveEntry(path, password string, fields []Field) error {
+	if strings.TrimSpace(path) == "" {
+		return fmt.Errorf("path is empty")
+	}
+	var sb strings.Builder
+	sb.WriteString(password + "\n")
+	for _, f := range fields {
+		if strings.TrimSpace(f.Key) == "" {
+			continue
+		}
+		if strings.Contains(f.Value, "\n") {
+			sb.WriteString(f.Key + ":\n")
+			for _, line := range strings.Split(f.Value, "\n") {
+				sb.WriteString("  " + line + "\n")
+			}
+		} else {
+			sb.WriteString(f.Key + ": " + f.Value + "\n")
+		}
+	}
+	cmd := exec.Command("pass", "insert", "-f", "-m", path)
+	cmd.Stdin = strings.NewReader(sb.String())
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func (a *App) DeleteEntry(path string) error {
+	cmd := exec.Command("pass", "rm", "--force", path)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+
 func (a *App) CopyToClipboard(text string) {
 	runtime.ClipboardSetText(a.ctx, text)
+}
+
+func (a *App) OpenURL(url string) {
+	runtime.BrowserOpenURL(a.ctx, url)
 }
 
 func (a *App) GetStorePath() string {
